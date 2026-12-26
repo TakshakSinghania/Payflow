@@ -1,0 +1,31 @@
+import request from 'supertest';
+
+jest.mock('../services/payment.service');
+jest.mock('../config/database', () => ({
+  pool: { query: jest.fn() },
+  query: jest.fn().mockResolvedValue({ rows: [{ count: '0' }] }),
+}));
+jest.mock('../config/redis', () => ({
+  redis: {
+    status: 'ready',
+    incr: jest.fn().mockResolvedValue(1),
+    pexpire: jest.fn().mockResolvedValue(1),
+    pttl: jest.fn().mockResolvedValue(60000),
+  },
+}));
+jest.mock('../config/queue', () => ({ webhookQueue: { add: jest.fn() } }));
+
+import { app } from '../app';
+import { generateToken } from '../utils/crypto';
+
+const auth = { Authorization: `Bearer ${generateToken({ id: 'user-1' })}` };
+
+it('answers 400, not 500, when the request body is not valid JSON', async () => {
+  const res = await request(app)
+    .post('/api/auth/login')
+    .set('Content-Type', 'application/json')
+    .send('{bad');
+
+  expect(res.status).toBe(400);
+  expect(res.body.error.code).toBe('INVALID_BODY');
+});
