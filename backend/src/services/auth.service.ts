@@ -9,7 +9,13 @@ export const register = async (email: string, password: string) => {
   }
 
   const hashedPassword = await hashPassword(password);
-  const user = await createUser(email, hashedPassword);
+  const user = await createUser(email, hashedPassword).catch((err) => {
+    // two sign-ups at once can both pass the check above; the UNIQUE constraint stops the second
+    if (err.code === '23505') {
+      throw new AppError(400, 'USER_EXISTS', 'User with this email already exists');
+    }
+    throw err;
+  });
 
   const token = generateToken({ id: user.id });
   return { user: { id: user.id, email: user.email }, token };
