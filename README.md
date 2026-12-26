@@ -194,6 +194,7 @@ CREATE TABLE webhook_deliveries (
 );
 
 -- Indexes for performance
+CREATE INDEX idx_users_email_lower ON users(LOWER(email));
 CREATE INDEX idx_payments_user_id ON payments(user_id);
 CREATE INDEX idx_payments_customer_id ON payments(customer_id);
 CREATE INDEX idx_payments_status ON payments(status);

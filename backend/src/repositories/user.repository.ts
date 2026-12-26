@@ -10,7 +10,11 @@ export const createUser = async (email: string, password_hash: string): Promise<
 };
 
 export const getUserByEmail = async (email: string): Promise<User | null> => {
-  const result = await query('SELECT * FROM users WHERE email = $1', [email]);
+  // An exact match goes first, for accounts that already differ only by letter case
+  const result = await query(
+    'SELECT * FROM users WHERE LOWER(email) = LOWER($1) ORDER BY (email = $1) DESC LIMIT 1',
+    [email]
+  );
   return result.rows[0] || null;
 };
 
