@@ -14,6 +14,12 @@ export const createPaymentSchema = z.object({
   metadata: z.any().optional(),
 });
 
+export const paginationSchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  offset: z.coerce.number().int().min(0).default(0),
+  page: z.coerce.number().int().min(1).default(1),
+});
+
 export const webhookEndpointSchema = z.object({
   url: z.string().url(),
 });
