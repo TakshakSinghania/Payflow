@@ -18,6 +18,7 @@ jest.mock('../repositories/webhookDelivery.repository', () => ({
   updateWebhookDelivery: jest.fn(),
 }));
 
+import { Worker } from 'bullmq';
 import { updateWebhookDelivery } from '../repositories/webhookDelivery.repository';
 import { processDelivery } from '../worker';
 
@@ -60,4 +61,10 @@ it('gives a receiver a time limit', async () => {
   await processDelivery(job);
 
   expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+});
+
+it('delivers several webhooks at once, so one slow receiver does not hold up the rest', () => {
+  const [, , options] = (Worker as unknown as jest.Mock).mock.calls[0];
+
+  expect(options.concurrency).toBeGreaterThan(1);
 });

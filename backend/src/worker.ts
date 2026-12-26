@@ -90,7 +90,7 @@ export const processDelivery = async (job: any) => {
   }
 };
 
-const worker = new Worker('webhook-deliveries', processDelivery, { connection: redis });
+const worker = new Worker('webhook-deliveries', processDelivery, { connection: redis, concurrency: 10 });
 
 worker.on('failed', async (job: any, err) => {
   if (job && job.attemptsMade >= (job.opts?.attempts ?? 5)) {
