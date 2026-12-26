@@ -9,7 +9,7 @@ export const loginSchema = registerSchema;
 
 export const createPaymentSchema = z.object({
   customer_id: z.string().min(1),
-  amount: z.number().int().positive(),
+  amount: z.number().int().positive().max(2_147_483_647), // payments.amount is a Postgres INTEGER
   currency: z.enum(['INR', 'USD', 'EUR', 'GBP']).default('INR'),
   metadata: z.record(z.unknown()).optional(),
 });
