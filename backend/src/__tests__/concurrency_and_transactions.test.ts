@@ -33,6 +33,7 @@ jest.mock('../config/database', () => {
 
 jest.mock('../config/redis', () => ({
   redis: {
+    status: 'ready',
     incr: jest.fn().mockResolvedValue(1),
     pexpire: jest.fn().mockResolvedValue(1),
     pttl: jest.fn().mockResolvedValue(60000),

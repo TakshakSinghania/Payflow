@@ -8,6 +8,9 @@ import { AppError } from '../utils/errors';
  * Enforces a limit of 100 requests per 60-second window.
  */
 export const rateLimitMiddleware = async (req: Request, res: Response, next: NextFunction) => {
+  // While disconnected, ioredis queues commands instead of rejecting them, so the catch below never runs
+  if (redis.status !== 'ready') return next();
+
   const clientId = (req as any).user?.id || req.ip || 'anonymous';
   const key = `ratelimit:${clientId}`;
   const limit = 100;
