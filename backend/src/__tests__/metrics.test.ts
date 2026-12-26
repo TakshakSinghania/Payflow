@@ -34,3 +34,10 @@ it('reports captured volume per currency instead of adding currencies together',
 it('returns daily payment counts as numbers', async () => {
   expect((await load()).dailyStats).toEqual([{ date: '2026-12-26', count: 12 }]);
 });
+
+it('asks Postgres for the day as text, so no time zone can shift it', async () => {
+  await load();
+  const sql = (query as jest.Mock).mock.calls.map(([text]) => text).find((text) => text.includes("INTERVAL '7 days'"));
+
+  expect(sql).toContain("TO_CHAR(created_at, 'YYYY-MM-DD') as date");
+});
