@@ -80,7 +80,7 @@ export const getMetrics = async (req: Request, res: Response, next: NextFunction
           failed: failedWebhooks,
           deliveryRate: webhookDeliveryRate,
         },
-        dailyStats: dailyStats.rows,
+        dailyStats: dailyStats.rows.map((d) => ({ date: d.date, count: Number(d.count) })),
       },
     });
   } catch (err) {
