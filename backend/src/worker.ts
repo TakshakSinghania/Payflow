@@ -40,7 +40,12 @@ export const processDelivery = async (job: any) => {
     status: 'PENDING',
   });
 
-  const payloadStr = JSON.stringify(delivery.payload);
+  const payloadStr = JSON.stringify({
+    ...delivery.payload,
+    id: delivery.id, // the same on every retry, so a receiver can skip repeats
+    event_type: delivery.event_type,
+    payment_id: delivery.payment_id,
+  });
   const signature = generateWebhookSignature(payloadStr, endpoint.secret);
 
   try {

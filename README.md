@@ -247,6 +247,7 @@ State changes are guarded by `SELECT ... FOR UPDATE` inside `withTransaction`:
 
 - **Queue**: BullMQ queue named `webhook-deliveries` backed by Redis.
 - **Worker**: Standalone worker process (`npm run worker`) that processes deliveries independently.
+- **Body**: JSON with the delivery `id` (the same on every retry), `event_type`, `payment_id` and the event's own fields, such as `amount` or `reason`.
 - **Signing Header**: Outbound requests include the canonical `X-PayFlow-Signature` HTTP header.
 - **Exponential Backoff**: Configured with `attempts: 5, backoff: { type: 'exponential', delay: 1000 }`.
 - **Dead-Letter State**: When all 5 attempts are exhausted, the delivery status is marked `FAILED` with the exact error stored in `webhook_deliveries.error_message`.
