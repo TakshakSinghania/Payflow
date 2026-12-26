@@ -34,3 +34,9 @@ it('reports Redis as down in the health check', async () => {
   expect(res.status).toBe(503);
   expect(res.body).toMatchObject({ status: 'degraded', services: { database: 'ok', redis: 'error' } });
 });
+
+it('counts visitors behind the proxy separately', async () => {
+  await request(app).get('/api/health').set('X-Forwarded-For', '203.0.113.7');
+
+  expect(mockRedis.incr).toHaveBeenCalledWith('ratelimit:203.0.113.7');
+});
