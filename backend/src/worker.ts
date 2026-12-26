@@ -63,6 +63,10 @@ export const processDelivery = async (job: any) => {
     });
 
     const bodyText = await response.text();
+    await updateWebhookDelivery(deliveryId, {
+      last_response_status: response.status,
+      last_response_body: bodyText.slice(0, 1000),
+    });
 
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status} body: ${bodyText.slice(0, 200)}`);
@@ -71,8 +75,6 @@ export const processDelivery = async (job: any) => {
     await updateWebhookDelivery(deliveryId, {
       status: 'SUCCESS',
       error_message: null,
-      last_response_status: response.status,
-      last_response_body: bodyText.slice(0, 1000),
     });
 
     logger.info({ deliveryId, status: response.status }, 'Webhook delivery succeeded');
