@@ -30,3 +30,7 @@ it('reports captured volume per currency instead of adding currencies together',
     { currency: 'USD', amount: 2500 },
   ]);
 });
+
+it('returns daily payment counts as numbers', async () => {
+  expect((await load()).dailyStats).toEqual([{ date: '2026-12-26', count: 12 }]);
+});
