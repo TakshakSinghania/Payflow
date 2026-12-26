@@ -60,3 +60,9 @@ it.each([['text'], [[1, 2]], [42]])('answers 400 when metadata is %j instead of 
 
   expect(res.status).toBe(400);
 });
+
+it('answers 400 when the amount is larger than the database can store', async () => {
+  const res = await request(app).post('/api/payments').set(auth).send({ ...payment, amount: 2_147_483_648 });
+
+  expect(res.status).toBe(400);
+});
