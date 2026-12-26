@@ -7,7 +7,7 @@ export interface DashboardMetrics {
     successful: number;
     failed: number;
     refunded: number;
-    totalAmount: number;
+    volumeByCurrency: Array<{ currency: string; amount: number }>;
     successRate: number;
   };
   webhooks: {
@@ -16,7 +16,7 @@ export interface DashboardMetrics {
     failed: number;
     deliveryRate: number;
   };
-  dailyStats: Array<{ date: string; count: number; amount: number }>;
+  dailyStats: Array<{ date: string; count: number }>;
 }
 
 export const useMetrics = () => {

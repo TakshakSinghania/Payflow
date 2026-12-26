@@ -47,7 +47,9 @@ const DashboardPage = () => {
         </Card>
         <Card className="p-6">
           <h3 className="text-sm font-medium text-muted">Total Volume Captured</h3>
-          <p className="text-3xl font-bold mt-2">{formatCurrency(metrics.payments.totalAmount, 'INR')}</p>
+          {metrics.payments.volumeByCurrency.length > 0 ? metrics.payments.volumeByCurrency.map(({ currency, amount }) => (
+            <p key={currency} className="text-3xl font-bold mt-2">{formatCurrency(amount, currency)}</p>
+          )) : <p className="text-3xl font-bold mt-2">-</p>}
         </Card>
         <Card className="p-6">
           <h3 className="text-sm font-medium text-muted">Success Rate</h3>
