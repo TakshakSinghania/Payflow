@@ -20,7 +20,7 @@ jest.mock('../repositories/webhookDelivery.repository', () => ({
 
 import { Worker } from 'bullmq';
 import { updateWebhookDelivery } from '../repositories/webhookDelivery.repository';
-import { processDelivery } from '../worker';
+import { processDelivery, worker } from '../worker';
 
 const fetchMock = jest.fn();
 global.fetch = fetchMock;
@@ -67,4 +67,18 @@ it('delivers several webhooks at once, so one slow receiver does not hold up the
   const [, , options] = (Worker as unknown as jest.Mock).mock.calls[0];
 
   expect(options.concurrency).toBeGreaterThan(1);
+});
+
+it('records when a failed delivery will be tried again', async () => {
+  const [, onFailed] = (worker.on as jest.Mock).mock.calls.find(([event]) => event === 'failed');
+  const before = Date.now();
+
+  await onFailed(
+    { ...job, attemptsMade: 3, opts: { attempts: 5, backoff: { type: 'exponential', delay: 1000 } } },
+    new Error('down')
+  );
+
+  const waitMs = saved().next_retry_at.getTime() - before;
+  expect(waitMs).toBeGreaterThanOrEqual(4000);
+  expect(waitMs).toBeLessThan(5000);
 });
