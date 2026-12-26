@@ -38,6 +38,7 @@ export const processDelivery = async (job: any) => {
   await updateWebhookDelivery(deliveryId, {
     attempt_count: delivery.attempt_count + 1,
     status: 'PENDING',
+    next_retry_at: null,
   });
 
   const payloadStr = JSON.stringify({
@@ -102,6 +103,10 @@ worker.on('failed', async (job: any, err) => {
       status: 'FAILED',
       error_message: `Exhausted all retries: ${err.message}`,
     });
+  } else if (job) {
+    // the delay BullMQ uses for its exponential backoff
+    const delayMs = job.opts.backoff.delay * 2 ** (job.attemptsMade - 1);
+    await updateWebhookDelivery(job.data.deliveryId, { next_retry_at: new Date(Date.now() + delayMs) });
   }
 });
 
