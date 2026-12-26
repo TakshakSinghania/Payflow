@@ -11,7 +11,7 @@ export const createPaymentSchema = z.object({
   customer_id: z.string().min(1),
   amount: z.number().int().positive(),
   currency: z.enum(['INR', 'USD', 'EUR', 'GBP']).default('INR'),
-  metadata: z.any().optional(),
+  metadata: z.record(z.unknown()).optional(),
 });
 
 export const paginationSchema = z.object({
