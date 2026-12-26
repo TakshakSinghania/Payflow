@@ -1,11 +1,19 @@
 import { Router } from 'express';
+import { validate as isUuid } from 'uuid';
 import * as paymentController from '../controllers/payment.controller';
 import { authMiddleware } from '../middleware/auth';
 import { idempotencyMiddleware } from '../middleware/idempotency';
+import { AppError } from '../utils/errors';
 
 const router = Router();
 
 router.use(authMiddleware);
+
+// Postgres refuses to compare a UUID column with text that is not a UUID
+router.param('id', (_req, _res, next, id) => {
+  if (!isUuid(id)) return next(new AppError(404, 'NOT_FOUND', 'Payment not found'));
+  next();
+});
 
 router.post('/', idempotencyMiddleware, paymentController.createPayment);
 router.get('/', paymentController.listPayments);

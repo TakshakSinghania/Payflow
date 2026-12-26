@@ -29,3 +29,10 @@ it('answers 400, not 500, when the request body is not valid JSON', async () => 
   expect(res.status).toBe(400);
   expect(res.body.error.code).toBe('INVALID_BODY');
 });
+
+it.each(['/abc', '/abc/events', '/abc/deliveries'])('answers 404 for the malformed payment id in %s', async (path) => {
+  const res = await request(app).get(`/api/payments${path}`).set(auth);
+
+  expect(res.status).toBe(404);
+  expect(res.body.error.code).toBe('NOT_FOUND');
+});

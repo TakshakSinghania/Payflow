@@ -55,7 +55,7 @@ const getAuthHeader = (userId = 'user-1') => ({
 });
 
 const samplePayment = {
-  id: 'pay-uuid-1',
+  id: '7b0c3c52-6f0e-4c0e-9f43-0c1f5a2e8d11',
   customer_id: 'cus_123',
   amount: 4999,
   currency: 'INR',
@@ -182,7 +182,7 @@ describe('POST /api/payments', () => {
       .send({ customer_id: 'cus_123', amount: 4999, currency: 'INR' });
 
     expect(res.status).toBe(201);
-    expect(res.body.data.id).toBe('pay-uuid-1');
+    expect(res.body.data.id).toBe('7b0c3c52-6f0e-4c0e-9f43-0c1f5a2e8d11');
     expect(res.body.data.status).toBe('CREATED');
   });
 
@@ -230,11 +230,11 @@ describe('GET /api/payments/:id', () => {
     mockPaymentService.getPayment.mockResolvedValueOnce(samplePayment);
 
     const res = await request(app)
-      .get('/api/payments/pay-uuid-1')
+      .get('/api/payments/7b0c3c52-6f0e-4c0e-9f43-0c1f5a2e8d11')
       .set(getAuthHeader());
 
     expect(res.status).toBe(200);
-    expect(res.body.data.id).toBe('pay-uuid-1');
+    expect(res.body.data.id).toBe('7b0c3c52-6f0e-4c0e-9f43-0c1f5a2e8d11');
   });
 
   it('returns 404 for unknown payment', async () => {
@@ -243,7 +243,7 @@ describe('GET /api/payments/:id', () => {
     );
 
     const res = await request(app)
-      .get('/api/payments/nonexistent')
+      .get('/api/payments/00000000-0000-4000-8000-000000000000')
       .set(getAuthHeader());
 
     expect(res.status).toBe(404);
@@ -257,7 +257,7 @@ describe('Payment state machine transitions', () => {
     mockPaymentService.authorizePayment.mockResolvedValueOnce(authorized);
 
     const res = await request(app)
-      .post('/api/payments/pay-uuid-1/authorize')
+      .post('/api/payments/7b0c3c52-6f0e-4c0e-9f43-0c1f5a2e8d11/authorize')
       .set(getAuthHeader());
 
     expect(res.status).toBe(200);
@@ -269,7 +269,7 @@ describe('Payment state machine transitions', () => {
     mockPaymentService.capturePayment.mockResolvedValueOnce(captured);
 
     const res = await request(app)
-      .post('/api/payments/pay-uuid-1/capture')
+      .post('/api/payments/7b0c3c52-6f0e-4c0e-9f43-0c1f5a2e8d11/capture')
       .set(getAuthHeader());
 
     expect(res.status).toBe(200);
@@ -281,7 +281,7 @@ describe('Payment state machine transitions', () => {
     mockPaymentService.cancelPayment.mockResolvedValueOnce(cancelled);
 
     const res = await request(app)
-      .post('/api/payments/pay-uuid-1/cancel')
+      .post('/api/payments/7b0c3c52-6f0e-4c0e-9f43-0c1f5a2e8d11/cancel')
       .set(getAuthHeader());
 
     expect(res.status).toBe(200);
@@ -293,7 +293,7 @@ describe('Payment state machine transitions', () => {
     mockPaymentService.refundPayment.mockResolvedValueOnce(refunded);
 
     const res = await request(app)
-      .post('/api/payments/pay-uuid-1/refund')
+      .post('/api/payments/7b0c3c52-6f0e-4c0e-9f43-0c1f5a2e8d11/refund')
       .set(getAuthHeader());
 
     expect(res.status).toBe(200);
@@ -306,7 +306,7 @@ describe('Payment state machine transitions', () => {
     );
 
     const res = await request(app)
-      .post('/api/payments/pay-uuid-1/capture')
+      .post('/api/payments/7b0c3c52-6f0e-4c0e-9f43-0c1f5a2e8d11/capture')
       .set(getAuthHeader());
 
     expect(res.status).toBe(400);
@@ -319,7 +319,7 @@ describe('Payment state machine transitions', () => {
     );
 
     const res = await request(app)
-      .post('/api/payments/pay-uuid-1/refund')
+      .post('/api/payments/7b0c3c52-6f0e-4c0e-9f43-0c1f5a2e8d11/refund')
       .set(getAuthHeader());
 
     expect(res.status).toBe(400);
@@ -546,7 +546,7 @@ describe('Error handling', () => {
     );
 
     const res = await request(app)
-      .get('/api/payments/xyz')
+      .get('/api/payments/00000000-0000-4000-8000-000000000000')
       .set(getAuthHeader());
 
     expect(res.body).toHaveProperty('error');
@@ -629,7 +629,7 @@ describe('Payment state machine (unit)', () => {
       mockFn.mockResolvedValueOnce(payment);
 
       const res = await request(app)
-        .post(`/api/payments/pay-uuid-1/${action}`)
+        .post(`/api/payments/7b0c3c52-6f0e-4c0e-9f43-0c1f5a2e8d11/${action}`)
         .set(getAuthHeader());
 
       expect(res.status).toBe(200);
