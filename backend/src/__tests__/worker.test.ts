@@ -55,3 +55,9 @@ it('saves the response of a receiver that rejects the webhook', async () => {
   await expect(processDelivery(job)).rejects.toThrow('422');
   expect(saved()).toMatchObject({ last_response_status: 422, last_response_body: 'no such order' });
 });
+
+it('gives a receiver a time limit', async () => {
+  await processDelivery(job);
+
+  expect(fetchMock.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal);
+});

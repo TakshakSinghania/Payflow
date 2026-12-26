@@ -60,6 +60,7 @@ export const processDelivery = async (job: any) => {
         'X-PayFlow-Signature': signature,
       },
       body: payloadStr,
+      signal: AbortSignal.timeout(10_000),
     });
 
     const bodyText = await response.text();

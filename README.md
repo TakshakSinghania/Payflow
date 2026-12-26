@@ -251,6 +251,7 @@ State changes are guarded by `SELECT ... FOR UPDATE` inside `withTransaction`:
 - **Body**: JSON with the delivery `id` (the same on every retry), `event_type`, `payment_id` and the event's own fields, such as `amount` or `reason`.
 - **Signing Header**: Outbound requests include the canonical `X-PayFlow-Signature` HTTP header.
 - **Exponential Backoff**: Configured with `attempts: 5, backoff: { type: 'exponential', delay: 1000 }`.
+- **Timeout**: A receiver has 10 seconds to answer before the attempt counts as failed.
 - **Dead-Letter State**: When all 5 attempts are exhausted, the delivery status is marked `FAILED` with the exact error stored in `webhook_deliveries.error_message`.
 
 ---
