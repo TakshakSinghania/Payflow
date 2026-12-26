@@ -15,8 +15,7 @@ export const getMetrics = async (req: Request, res: Response, next: NextFunction
          COUNT(*) as total,
          COUNT(*) FILTER (WHERE status = 'CAPTURED') as successful,
          COUNT(*) FILTER (WHERE status = 'FAILED') as failed,
-         COUNT(*) FILTER (WHERE status = 'REFUNDED') as refunded,
-         COALESCE(SUM(amount) FILTER (WHERE status = 'CAPTURED'), 0) as total_amount
+         COUNT(*) FILTER (WHERE status = 'REFUNDED') as refunded
        FROM payments WHERE user_id = $1`,
       [userId]
     );
@@ -26,8 +25,14 @@ export const getMetrics = async (req: Request, res: Response, next: NextFunction
     const successful = parseInt(ps.successful);
     const failed = parseInt(ps.failed);
     const refunded = parseInt(ps.refunded);
-    const totalAmount = parseInt(ps.total_amount);
     const successRate = total > 0 ? Math.round((successful / total) * 100) : 0;
+
+    const volume = await query(
+      `SELECT currency, SUM(amount) as amount
+       FROM payments WHERE user_id = $1 AND status = 'CAPTURED'
+       GROUP BY currency ORDER BY currency`,
+      [userId]
+    );
 
     // Webhook delivery stats
     const webhookStats = await query(
@@ -51,8 +56,7 @@ export const getMetrics = async (req: Request, res: Response, next: NextFunction
     const dailyStats = await query(
       `SELECT 
          DATE(created_at) as date,
-         COUNT(*) as count,
-         COALESCE(SUM(amount) FILTER (WHERE status = 'CAPTURED'), 0) as amount
+         COUNT(*) as count
        FROM payments 
        WHERE user_id = $1 AND created_at >= NOW() - INTERVAL '7 days'
        GROUP BY DATE(created_at)
@@ -67,7 +71,7 @@ export const getMetrics = async (req: Request, res: Response, next: NextFunction
           successful,
           failed,
           refunded,
-          totalAmount,
+          volumeByCurrency: volume.rows.map((v) => ({ currency: v.currency, amount: Number(v.amount) })),
           successRate,
         },
         webhooks: {
