@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { query } from '../config/database';
+import { paginationSchema } from '../utils/validators';
 
 /**
  * GET /api/events
@@ -8,8 +9,7 @@ import { query } from '../config/database';
 export const listEvents = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = (req as any).user.id;
-    const page = parseInt(req.query.page as string) || 1;
-    const limit = parseInt(req.query.limit as string) || 50;
+    const { page, limit = 50 } = paginationSchema.parse(req.query);
     const offset = (page - 1) * limit;
 
     const countResult = await query(

@@ -36,3 +36,19 @@ it.each(['/abc', '/abc/events', '/abc/deliveries'])('answers 404 for the malform
   expect(res.status).toBe(404);
   expect(res.body.error.code).toBe('NOT_FOUND');
 });
+
+it.each(['/payments?limit=-1', '/payments?limit=101', '/webhooks/deliveries?offset=-1', '/events?page=-1'])(
+  'answers 400 for %s',
+  async (path) => {
+    const res = await request(app).get(`/api${path}`).set(auth);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  }
+);
+
+it('still pages through events by default', async () => {
+  const res = await request(app).get('/api/events').set(auth);
+
+  expect(res.body.data).toMatchObject({ page: 1, limit: 50 });
+});

@@ -319,7 +319,7 @@ export function verifyWebhookSignature(
 
 ### Payments (Authenticated)
 * `POST /api/payments` — Create payment (supports `Idempotency-Key` header)
-* `GET /api/payments` — List user's payments (`?limit=15&offset=0`)
+* `GET /api/payments` — List user's payments (`?limit=15&offset=0`, `limit` up to 100)
 * `GET /api/payments/:id` — Get payment details
 * `GET /api/payments/:id/events` — Get payment lifecycle event audit trail
 * `GET /api/payments/:id/deliveries` — Get webhook delivery attempts for payment

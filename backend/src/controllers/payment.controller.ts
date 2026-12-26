@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import * as paymentService from '../services/payment.service';
-import { createPaymentSchema } from '../utils/validators';
+import { createPaymentSchema, paginationSchema } from '../utils/validators';
 import { getPaymentEvents } from '../repositories/paymentEvent.repository';
 import { getDeliveriesByPaymentId } from '../repositories/webhookDelivery.repository';
 
@@ -35,8 +35,7 @@ export const getPayment = async (req: Request, res: Response, next: NextFunction
 export const listPayments = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const userId = (req as any).user.id;
-    const limit = parseInt(req.query.limit as string) || 10;
-    const offset = parseInt(req.query.offset as string) || 0;
+    const { limit = 10, offset } = paginationSchema.parse(req.query);
     const payments = await paymentService.listPayments(userId, limit, offset);
     res.json({ data: payments });
   } catch (err) {
