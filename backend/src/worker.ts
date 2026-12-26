@@ -70,6 +70,7 @@ export const processDelivery = async (job: any) => {
 
     await updateWebhookDelivery(deliveryId, {
       status: 'SUCCESS',
+      error_message: null,
       last_response_status: response.status,
       last_response_body: bodyText.slice(0, 1000),
     });

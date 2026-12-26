@@ -42,3 +42,9 @@ it('tells the receiver which event and payment a webhook is about', async () => 
     amount: 500,
   });
 });
+
+it('clears the error of an earlier attempt once a delivery succeeds', async () => {
+  await processDelivery(job);
+
+  expect(saved()).toMatchObject({ status: 'SUCCESS', error_message: null });
+});
