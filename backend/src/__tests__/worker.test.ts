@@ -48,3 +48,10 @@ it('clears the error of an earlier attempt once a delivery succeeds', async () =
 
   expect(saved()).toMatchObject({ status: 'SUCCESS', error_message: null });
 });
+
+it('saves the response of a receiver that rejects the webhook', async () => {
+  fetchMock.mockResolvedValue(new Response('no such order', { status: 422 }));
+
+  await expect(processDelivery(job)).rejects.toThrow('422');
+  expect(saved()).toMatchObject({ last_response_status: 422, last_response_body: 'no such order' });
+});
