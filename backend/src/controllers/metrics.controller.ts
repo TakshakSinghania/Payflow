@@ -55,12 +55,12 @@ export const getMetrics = async (req: Request, res: Response, next: NextFunction
     // Payments per day (last 7 days)
     const dailyStats = await query(
       `SELECT 
-         DATE(created_at) as date,
+         TO_CHAR(created_at, 'YYYY-MM-DD') as date,
          COUNT(*) as count
        FROM payments 
        WHERE user_id = $1 AND created_at >= NOW() - INTERVAL '7 days'
-       GROUP BY DATE(created_at)
-       ORDER BY DATE(created_at) ASC`,
+       GROUP BY 1
+       ORDER BY 1 ASC`,
       [userId]
     );
 
