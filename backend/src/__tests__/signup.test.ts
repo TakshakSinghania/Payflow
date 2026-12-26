@@ -17,3 +17,10 @@ it('reports the email as taken when another sign-up wins the race', async () => 
     code: 'USER_EXISTS',
   });
 });
+
+it('looks accounts up without caring about letter case', async () => {
+  mockQuery.mockResolvedValueOnce({ rows: [{ id: 'user-1', email: 'Ann@Example.com' }] });
+
+  await expect(register('ann@example.com', 'secret123')).rejects.toMatchObject({ code: 'USER_EXISTS' });
+  expect(mockQuery.mock.calls[0][0]).toContain('LOWER(email) = LOWER($1)');
+});
