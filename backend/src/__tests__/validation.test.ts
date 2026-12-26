@@ -52,3 +52,11 @@ it('still pages through events by default', async () => {
 
   expect(res.body.data).toMatchObject({ page: 1, limit: 50 });
 });
+
+const payment = { customer_id: 'cus_1', amount: 500, currency: 'USD' };
+
+it.each([['text'], [[1, 2]], [42]])('answers 400 when metadata is %j instead of an object', async (metadata) => {
+  const res = await request(app).post('/api/payments').set(auth).send({ ...payment, metadata });
+
+  expect(res.status).toBe(400);
+});
