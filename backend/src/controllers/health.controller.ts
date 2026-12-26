@@ -1,9 +1,10 @@
 import { Request, Response } from 'express';
 import { pool } from '../config/database';
+import { redis } from '../config/redis';
 
 export const healthCheck = async (_req: Request, res: Response) => {
   let dbStatus = 'ok';
-  let redisStatus = 'ok';
+  const redisStatus = redis.status === 'ready' ? 'ok' : 'error';
 
   try {
     await pool.query('SELECT 1');

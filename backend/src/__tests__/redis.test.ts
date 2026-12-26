@@ -25,3 +25,12 @@ it('keeps answering while Redis is down', async () => {
 
   await request(app).get('/api/health').timeout(1000);
 });
+
+it('reports Redis as down in the health check', async () => {
+  mockRedis.status = 'reconnecting';
+
+  const res = await request(app).get('/api/health');
+
+  expect(res.status).toBe(503);
+  expect(res.body).toMatchObject({ status: 'degraded', services: { database: 'ok', redis: 'error' } });
+});
