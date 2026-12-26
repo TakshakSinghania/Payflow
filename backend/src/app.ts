@@ -8,6 +8,9 @@ import routes from './routes';
 
 const app = express();
 
+// Take the visitor's address from X-Forwarded-For, but only when a proxy on our own network sent it
+app.set('trust proxy', 'loopback, uniquelocal');
+
 // CORS
 app.use(cors({
   origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
