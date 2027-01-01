@@ -331,8 +331,8 @@ export function verifyWebhookSignature(
 * `POST /api/payments/:id/refund` — Refund a `CAPTURED` payment
 
 ### Webhooks & Simulation
-* `POST /api/webhooks/endpoints` — Register an HTTPS webhook URL
-* `GET /api/webhooks/endpoints` — List registered webhook endpoints
+* `POST /api/webhooks/endpoints` — Register an HTTPS webhook URL (the only response that includes the full signing secret)
+* `GET /api/webhooks/endpoints` — List registered webhook endpoints, with only the last four characters of each secret
 * `GET /api/webhooks/deliveries` — Global webhook delivery log
 * `POST /api/simulation/failure` — Toggle a failure flag (`{ flag, value }`)
 * `GET /api/simulation/config` — Get all simulation flags

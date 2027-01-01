@@ -29,11 +29,14 @@ export interface WebhookEndpoint {
   id: string;
   user_id: string;
   url: string;
-  secret: string;
+  secret_last4: string;
   is_active: boolean;
   created_at: string;
   updated_at: string;
 }
+
+/** What creating an endpoint returns: the only time the full secret is sent. */
+export type CreatedWebhookEndpoint = Omit<WebhookEndpoint, 'secret_last4'> & { secret: string };
 
 export interface WebhookDelivery {
   id: string;

@@ -55,7 +55,7 @@ const WebhooksPage = () => {
                     {endpoint.is_active ? 'ACTIVE' : 'INACTIVE'}
                   </Badge>
                 </Td>
-                <Td><span className="font-mono text-xs">••••••••••••{endpoint.secret.slice(-4)}</span></Td>
+                <Td><span className="font-mono text-xs">••••••••••••{endpoint.secret_last4}</span></Td>
                 <Td>{format(new Date(endpoint.created_at), 'MMM d, yyyy')}</Td>
               </tr>
             )) : (
