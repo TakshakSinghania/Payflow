@@ -12,7 +12,7 @@ export const createEndpoint = async (userId: string, url: string) => {
 
 export const listEndpoints = async (userId: string) => {
   const endpoints = await getWebhookEndpointsByUserId(userId);
-  return endpoints.map((endpoint) => ({ ...endpoint, secret_last4: endpoint.secret.slice(-4) }));
+  return endpoints.map(({ secret, ...endpoint }) => ({ ...endpoint, secret_last4: secret.slice(-4) }));
 };
 
 /**
